@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>お仕事に関するアンケート</title>
+  <link rel="manifest" href="./manifest.json">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f4f7fb;
+      font-family: "Yu Gothic", "Meiryo", sans-serif;
+      color: #333;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 0 auto;
+      background: white;
+      padding: 35px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      margin-bottom: 12px;
+      color: #245b87;
+    }
+
+    .description {
+      text-align: center;
+      color: #666;
+      margin-bottom: 35px;
+      line-height: 1.8;
+    }
+
+    .question {
+      margin-bottom: 35px;
+      padding-bottom: 30px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .question-title {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+
+    .note {
+      font-size: 14px;
+      color: #777;
+      margin-bottom: 15px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+
+    .option:has(input:checked) {
+      background: #e5f2ff;
+      border-color: #4a90d9;
+    }
+
+    .option input {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      accent-color: #2878bb;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 14px;
+      font-size: 17px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .other-input {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .save-button {
+      display: block;
+      width: 100%;
+      padding: 20px;
+      background: #2878bb;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 21px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .save-button:active {
+      background: #185c94;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+
+      .container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+
+      .question-title {
+        font-size: 18px;
+      }
+
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>お仕事に関するアンケート</h1>
+
+  <p class="description">
+    アンケートへのご協力をお願いいたします。<br>
+    あてはまる項目を選択してください。
+  </p>
+
+  <form id="surveyForm">
+
+    <!-- 質問1 -->
+    <section class="question">
+      <div class="question-title">
+        1. 現在のお仕事について教えてください。
+      </div>
+
+      <label class="option">
+        <input type="radio" name="q1" value="正社員">
+        正社員
+      </label>
+
+      <label class="option">
+        <input type="radio" name="q1" value="パート/アルバイト">
+        パート／アルバイト
+      </label>
+
+      <label class="option">
+        <input type="radio" name="q1" value="自営業">
+        自営業
+      </label>
+
+      <label class="option">
+        <input type="radio" name="q1" value="専業主婦/主夫">
+        専業主婦／主夫
+      </label>
+
+      <label class="option">
+        <input type="radio" name="q1" value="現在お仕事を探している">
+        現在お仕事を探している
+      </label>
+
+      <label class="option">
+        <input type="radio" name="q1" value="その他" id="q1Other">
+        その他
+      </label>
+
+      <div id="otherField" class="other-input">
+        <input
+          type="text"
+          name="q1OtherText"
+          class="text-input"
+          placeholder="その他の内容をご記入ください"
+        >
+      </div>
+    </section>
+
+    <!-- 質問2 -->
+    <section class="question">
+      <div class="question-title">
+        2. これからの働き方について興味があるものは？
+      </div>
+
+      <div class="note">複数選択できます</div>
+
+      <label class="option">
+        <input type="checkbox" name="q2" value="収入を増やしたい">
+        収入を増やしたい
+      </label>
+
+      <label class="option">
+        <input type="checkbox" name="q2" value="新しい仕事にチャレンジしたい">
+        新しい仕事にチャレンジしたい
+      </label>
+
+      <label class="option">
+        <input type="checkbox" name="q2" value="人と接する仕事がしたい">
+        人と接する仕事がしたい
+      </label>
+
+      <label class="option">
+        <input type="checkbox" name="q2" value="自分の経験や得意なことを活かしたい">
+        自分の経験や得意なことを活かしたい
+      </label>
+
+      <label class="option">
+        <input type="checkbox" name="q2" value="自分に合った働き方を見つけたい">
+        自分に合った働き方を見つけたい
+      </label>
+
+      <label class="option">
+        <input type="checkbox" name="q2" value="いまのところ考えてない">
+        いまのところ考えてない
+      </label>
+    </section>
+
+    <!-- 質問3 -->
+    <section class="question">
+      <div class="question-title">
+        3. 人とお話しすることは好きですか？
+      </div>
+
+      <label class="option">
+        <input type="radio" name="q3" value="とてもすき">
+        とてもすき
+      </label>
+
+      <label class="option">
+        <input type="radio" name="q3" value="どちらかといえば好き">
+        どちらかといえば好き
+      </label>
+
+      <label class="option">
+        <input type="radio" name="q3" value="普通">
+        普通
+      </label>
+
+      <label class="option">
+        <input type="radio" name="q3" value="少し苦手">
+        少し苦手
+      </label>
+    </section>
+
+    <!-- 質問4 -->
+    <section class="question">
+      <div class="question-title">
+        4. どのようなお仕事に興味がありますか？
+      </div>
+
+      <div class="note">複数選択できます</div>
+
+      <label class="option">
+        <input type="checkbox" name="q4" value="人とお話しする仕事">
+        人とお話しする仕事
+      </label>
+
+      <label class="option">
+        <input type="checkbox" name="q4" value="商品やサービスをご案内する仕事">
+        商品やサービスをご案内する仕事
+      </label>
+
+      <label class="option">
+        <input type="checkbox" name="q4" value="お客様のお困りごとを解決する仕事">
+        お客様のお困りごとを解決する仕事
+      </label>
+
+      <label class="option">
+        <input type="checkbox" name="q4" value="自分の頑張りが評価される仕事">
+        自分の頑張りが評価される仕事
+      </label>
+
+      <label class="option">
+        <input type="checkbox" name="q4" value="未経験から始められる仕事">
+        未経験から始められる仕事
+      </label>
+
+      <label class="option">
+        <input type="checkbox" name="q4" value="まだわからない">
+        まだわからない
+      </label>
+    </section>
+
+    <!-- 質問5 -->
+    <section class="question">
+      <div class="question-title">
+        5. もし自分に合ったお仕事があれば話を聞いてみたいですか？
+      </div>
+
+      <label class="option">
+        <input type="radio" name="q5" value="ぜひ聞いてみたい">
+        ぜひ聞いてみたい
+      </label>
+
+      <label class="option">
+        <input type="radio" name="q5" value="まずは話だけ聞いてみたい">
+        まずは話だけ聞いてみたい
+      </label>
+
+      <label class="option">
+        <input type="radio" name="q5" value="条件が合えば興味がある">
+        条件が合えば興味がある
+      </label>
+
+      <label class="option">
+        <input type="radio" name="q5" value="今は考えてない">
+        今は考えてない
+      </label>
+    </section>
+
+    <!-- ご連絡先 -->
+    <section class="question">
+      <div class="question-title">
+        ご連絡先
+      </div>
+
+      <div class="note">
+        以下の項目は任意入力です。
+      </div>
+
+      <div class="contact-grid">
+
+        <div>
+          <label class="field-label" for="customerName">
+            お名前
+          </label>
+          <input
+            type="text"
+            id="customerName"
+            name="customerName"
+            class="text-input"
+          >
+        </div>
+
+        <div>
+          <label class="field-label" for="age">
+            年代
+          </label>
+          <input
+            type="text"
+            id="age"
+            name="age"
+            class="text-input"
+            placeholder="例：30代"
+          >
+        </div>
+
+        <div>
+          <label class="field-label" for="address">
+            ご住所
+          </label>
+          <input
+            type="text"
+            id="address"
+            name="address"
+            class="text-input"
+          >
+        </div>
+
+        <div>
+          <label class="field-label" for="phone">
+            電話番号
+          </label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            class="text-input"
+          >
+        </div>
+
+      </div>
+    </section>
+
+    <div id="saveStatus" style="
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #eef6ff;
+    border-radius: 10px;
+    font-size: 17px;
+    ">
+    端末内の保存件数：確認中...
+    </div>
+
+    <button type="submit" class="save-button">
+      回答を保存
+    </button>
+
+  </form>
+
+</div>
+
+<script>
+  const form = document.getElementById("surveyForm");
+  const otherRadio = document.getElementById("q1Other");
+  const otherField = document.getElementById("otherField");
+  const saveStatus = document.getElementById("saveStatus");
+
+  const DB_NAME = "SurveyAppDB";
+  const DB_VERSION = 1;
+  const STORE_NAME = "responses";
+
+  let db = null;
+  let saving = false;
+
+  // =========================
+  // IndexedDBを開く
+  // =========================
+  function openDatabase() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+      request.onupgradeneeded = (event) => {
+        const database = event.target.result;
+
+        if (!database.objectStoreNames.contains(STORE_NAME)) {
+          database.createObjectStore(STORE_NAME, {
+            keyPath: "id"
+          });
+        }
+      };
+
+      request.onsuccess = () => {
+        resolve(request.result);
+      };
+
+      request.onerror = () => {
+        reject(request.error);
+      };
+
+      request.onblocked = () => {
+        reject(new Error("データベースが使用中です"));
+      };
+    });
+  }
+
+  // =========================
+  // 保存件数を取得
+  // =========================
+  function getResponseCount() {
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(
+        STORE_NAME,
+        "readonly"
+      );
+
+      const store = transaction.objectStore(STORE_NAME);
+      const request = store.count();
+
+      request.onsuccess = () => {
+        resolve(request.result);
+      };
+
+      request.onerror = () => {
+        reject(request.error);
+      };
+    });
+  }
+
+  // =========================
+  // 保存件数を表示
+  // =========================
+  async function updateSaveStatus() {
+    try {
+      const count = await getResponseCount();
+
+      saveStatus.textContent =
+        "端末内の保存件数：" + count + "件";
+
+    } catch (error) {
+      saveStatus.textContent =
+        "保存件数を取得できませんでした";
+    }
+  }
+
+  // =========================
+  // 回答データを保存
+  // =========================
+  function saveResponse(data) {
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(
+        STORE_NAME,
+        "readwrite"
+      );
+
+      const store = transaction.objectStore(STORE_NAME);
+
+      store.add(data);
+
+      transaction.oncomplete = () => {
+        resolve();
+      };
+
+      transaction.onerror = () => {
+        reject(transaction.error);
+      };
+
+      transaction.onabort = () => {
+        reject(
+          transaction.error ||
+          new Error("保存処理が中断されました")
+        );
+      };
+    });
+  }
+
+  // =========================
+  // 選択した回答を取得
+  // =========================
+  function getSelectedRadio(name) {
+    const selected = document.querySelector(
+      `input[name="${name}"]:checked`
+    );
+
+    return selected ? selected.value : "";
+  }
+
+  function getSelectedCheckboxes(name) {
+    return Array.from(
+      document.querySelectorAll(
+        `input[name="${name}"]:checked`
+      )
+    ).map(input => input.value);
+  }
+
+  // =========================
+  // その他の入力欄
+  // =========================
+  document.querySelectorAll(
+    'input[name="q1"]'
+  ).forEach(radio => {
+
+    radio.addEventListener("change", () => {
+      otherField.style.display =
+        otherRadio.checked ? "block" : "none";
+    });
+
+  });
+
+  // =========================
+  // 回答保存ボタン
+  // =========================
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    // 二重保存防止
+    if (saving) return;
+
+    if (!db) {
+      alert("保存機能の準備ができていません。");
+      return;
+    }
+
+    saving = true;
+
+    const saveButton = form.querySelector(
+      'button[type="submit"]'
+    );
+
+    saveButton.disabled = true;
+    saveButton.textContent = "保存中...";
+
+    try {
+
+      const response = {
+        id: crypto.randomUUID(),
+        createdAt: new Date().toISOString(),
+
+        surveyId: "work-survey-001",
+
+        q1: getSelectedRadio("q1"),
+
+        q1OtherText:
+          otherRadio.checked
+            ? form.elements["q1OtherText"].value.trim()
+            : "",
+
+        q2: getSelectedCheckboxes("q2"),
+
+        q3: getSelectedRadio("q3"),
+
+        q4: getSelectedCheckboxes("q4"),
+
+        q5: getSelectedRadio("q5"),
+
+        customerName:
+          form.elements["customerName"].value.trim(),
+
+        age:
+          form.elements["age"].value.trim(),
+
+        address:
+          form.elements["address"].value.trim(),
+
+        phone:
+          form.elements["phone"].value.trim(),
+
+        syncStatus: "pending"
+      };
+
+      // IndexedDBに保存
+      await saveResponse(response);
+
+      // 保存件数を更新
+      await updateSaveStatus();
+
+      alert("回答を端末内に保存しました。");
+
+      // 保存成功後だけ入力欄を初期化
+      form.reset();
+
+      otherField.style.display = "none";
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+
+    } catch (error) {
+
+      console.error("保存エラー:", error);
+
+      alert(
+        "回答を保存できませんでした。\n" +
+        "入力内容はそのまま残っています。"
+      );
+
+    } finally {
+
+      saving = false;
+
+      saveButton.disabled = false;
+      saveButton.textContent = "回答を保存";
+
+    }
+  });
+
+  // =========================
+  // 初期化
+  // =========================
+  async function initializeApp() {
+    try {
+      db = await openDatabase();
+
+      await updateSaveStatus();
+
+    } catch (error) {
+      console.error("DB初期化エラー:", error);
+
+      saveStatus.textContent =
+        "保存機能を利用できません";
+    }
+  }
+
+  initializeApp();
+</script>
+
+<script>
+  // Service Workerを登録
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .then(registration => {
+          console.log(
+            "Service Worker登録成功:",
+            registration.scope
+          );
+        })
+        .catch(error => {
+          console.error(
+            "Service Worker登録失敗:",
+            error
+          );
+        });
+    });
+  }
+</script>
+
+</body>
+</html>

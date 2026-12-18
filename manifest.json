@@ -1,0 +1,11 @@
+{
+  "name": "お仕事に関するアンケート",
+  "short_name": "お仕事アンケート",
+  "description": "オフラインで回答できるアンケートアプリ",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#2878bb"
+}
