@@ -370,17 +370,26 @@
         </div>
 
         <div>
-          <label class="field-label" for="age">
-            年代
-          </label>
-          <input
-            type="text"
-            id="age"
-            name="age"
-            class="text-input"
-            placeholder="例：30代"
-          >
-        </div>
+  <label class="field-label" for="age">
+    年代
+  </label>
+
+  <select
+    id="age"
+    name="age"
+    class="text-input"
+  >
+    <option value="">選択してください（任意）</option>
+    <option value="10代">10代</option>
+    <option value="20代">20代</option>
+    <option value="30代">30代</option>
+    <option value="40代">40代</option>
+    <option value="50代">50代</option>
+    <option value="60代">60代</option>
+    <option value="70代以上">70代以上</option>
+    <option value="回答しない">回答しない</option>
+  </select>
+</div>
 
         <div>
           <label class="field-label" for="address">
