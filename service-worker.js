@@ -1,47 +1,117 @@
-// キャッシュの名前
-const CACHE_NAME = "survey-app-v4";
+// ========================================
+// アンケートPWA キャッシュ管理
+// ========================================
 
-// オフラインで使用するファイル
+// 更新時にバージョンを変更
+const CACHE_NAME = "survey-app-v5";
+
+// オフラインで必要なファイル
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
   "./manifest.json"
 ];
 
-// インストール時に必要なファイルを保存
+// ========================================
+// インストール
+// ========================================
 self.addEventListener("install", event => {
+
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
       return cache.addAll(FILES_TO_CACHE);
+    }).then(() => {
+      return self.skipWaiting();
     })
   );
+
 });
 
-// 古いキャッシュを削除
+// ========================================
+// 有効化
+// ========================================
 self.addEventListener("activate", event => {
+
   event.waitUntil(
     caches.keys().then(keys => {
+
       return Promise.all(
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key =>
+            key.startsWith("survey-app-") &&
+            key !== CACHE_NAME
+          )
           .map(key => caches.delete(key))
       );
+
+    }).then(() => {
+      return self.clients.claim();
     })
   );
+
 });
 
-// オフラインでもキャッシュから表示
+// ========================================
+// 通信処理
+// ========================================
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
 
-  const url = new URL(event.request.url);
+  const request = event.request;
 
-  // 別のサイトへの通信には干渉しない
+  // GET以外の通信には干渉しない
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+
+  // 外部サイトへの通信には干渉しない
   if (url.origin !== self.location.origin) return;
 
+  // HTMLはオンライン優先
+  if (request.mode === "navigate") {
+
+    event.respondWith(
+      fetch(request).then(response => {
+
+        if (response.ok) {
+
+          const copy = response.clone();
+
+          event.waitUntil(
+            caches.open(CACHE_NAME).then(cache => {
+              return cache.put(
+                "./index.html",
+                copy
+              );
+            })
+          );
+
+        }
+
+        return response;
+
+      }).catch(async () => {
+
+        const cache = await caches.open(CACHE_NAME);
+
+        const cached = await cache.match(
+          "./index.html"
+        );
+
+        return cached || Response.error();
+
+      })
+    );
+
+    return;
+  }
+
+  // その他のファイルはキャッシュ優先
   event.respondWith(
-    caches.match(event.request).then(cachedResponse => {
-      return cachedResponse || fetch(event.request);
+    caches.match(request).then(cached => {
+
+      return cached || fetch(request);
+
     })
   );
+
 });
