@@ -1,5 +1,5 @@
 // キャッシュの名前
-const CACHE_NAME = "survey-app-v1";
+const CACHE_NAME = "survey-app-v2";
 
 // オフラインで使用するファイル
 const FILES_TO_CACHE = [
