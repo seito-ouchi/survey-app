@@ -420,6 +420,52 @@
     端末内の保存件数：確認中...
     </div>
 
+    <div id="syncArea" style="
+  margin-bottom: 25px;
+  padding: 20px;
+  background: #f0f8f0;
+  border-radius: 12px;
+  text-align: center;
+">
+
+  <div id="pendingStatus" style="
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 15px;
+  ">
+    未送信件数：確認中...
+  </div>
+
+  <button
+    type="button"
+    id="syncButton"
+    style="
+      width: 100%;
+      padding: 17px;
+      background: #27834b;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 19px;
+      font-weight: bold;
+      cursor: pointer;
+    "
+  >
+    未送信データを送信
+  </button>
+
+  <div id="syncMessage"
+    role="status"
+    aria-live="polite"
+    style="
+      margin-top: 15px;
+      font-size: 15px;
+      line-height: 1.6;
+    ">
+  </div>
+
+</div>
+
     <button type="submit" class="save-button">
       回答を保存
     </button>
@@ -437,6 +483,16 @@
   const DB_NAME = "SurveyAppDB";
   const DB_VERSION = 1;
   const STORE_NAME = "responses";
+
+  // GASのWebアプリURL
+const GAS_URL = "https://script.google.com/macros/s/AKfycbxSgJR-G0ZBK75A6Ec6lCL4q9I4VW7fOkFGoFLljhP_t2kUSc8NFllcZSuuwVDrY0KIgw/exec";
+
+// 同期中の二重操作防止
+let syncing = false;
+
+const syncButton = document.getElementById("syncButton");
+const pendingStatus = document.getElementById("pendingStatus");
+const syncMessage = document.getElementById("syncMessage");
 
   let db = null;
   let saving = false;
@@ -520,6 +576,234 @@ function generateResponseId() {
       };
     });
   }
+
+  // =========================
+// 未送信データを取得
+// =========================
+function getPendingResponses() {
+  return new Promise((resolve, reject) => {
+
+    const transaction = db.transaction(
+      STORE_NAME,
+      "readonly"
+    );
+
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.getAll();
+
+    request.onsuccess = () => {
+      const pending = request.result.filter(
+        data => data.syncStatus !== "synced"
+      );
+
+      resolve(pending);
+    };
+
+    request.onerror = () => {
+      reject(request.error);
+    };
+
+  });
+}
+
+  // =========================
+// 未送信件数を表示
+// =========================
+async function updatePendingStatus() {
+
+  try {
+
+    const pending = await getPendingResponses();
+
+    pendingStatus.textContent =
+      "未送信件数：" + pending.length + "件";
+
+  } catch (error) {
+
+    console.error(error);
+
+    pendingStatus.textContent =
+      "未送信件数を取得できません";
+
+  }
+
+}
+
+  // =========================
+// 送信済み状態を更新
+// =========================
+function markResponsesSynced(ids) {
+
+  return new Promise((resolve, reject) => {
+
+    const transaction = db.transaction(
+      STORE_NAME,
+      "readwrite"
+    );
+
+    const store = transaction.objectStore(STORE_NAME);
+
+    ids.forEach(id => {
+
+      const request = store.get(id);
+
+      request.onsuccess = () => {
+
+        const data = request.result;
+
+        if (data) {
+
+          data.syncStatus = "synced";
+          data.syncedAt = new Date().toISOString();
+
+          store.put(data);
+
+        }
+
+      };
+
+    });
+
+    transaction.oncomplete = () => {
+      resolve();
+    };
+
+    transaction.onerror = () => {
+      reject(transaction.error);
+    };
+
+    transaction.onabort = () => {
+      reject(
+        transaction.error ||
+        new Error("送信状態の更新が中断されました")
+      );
+    };
+
+  });
+
+}
+
+  // =========================
+// 未送信データをGASへ送信
+// =========================
+async function syncPendingResponses() {
+
+  if (syncing || saving) return;
+
+  if (!db) {
+    syncMessage.textContent =
+      "保存機能の準備ができていません。";
+    return;
+  }
+
+  syncing = true;
+  syncButton.disabled = true;
+  syncButton.textContent = "送信中...";
+
+  try {
+
+    const pending = await getPendingResponses();
+
+    if (pending.length === 0) {
+      syncMessage.textContent =
+        "未送信データはありません。";
+      return;
+    }
+
+    syncMessage.textContent =
+      pending.length + "件の送信を開始します...";
+
+    let successCount = 0;
+
+    // GAS側の上限に合わせて100件ずつ送信
+    for (let i = 0; i < pending.length; i += 100) {
+
+      const batch = pending.slice(i, i + 100);
+
+      const response = await fetch(GAS_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(batch)
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          "HTTPエラー：" + response.status
+        );
+      }
+
+      const result = await response.json();
+
+      if (result.success !== true) {
+        throw new Error(
+          result.message || "GASで保存に失敗しました"
+        );
+      }
+
+      // 新規保存と重複確認済みのIDを取得
+      const confirmedIds = [
+        ...(result.savedIds || []),
+        ...(result.duplicateIds || [])
+      ];
+
+      const batchIds = new Set(
+        batch.map(data => data.id)
+      );
+
+      // GASから返されたIDが送信対象に含まれるか検証
+      if (
+        confirmedIds.length !== batch.length ||
+        new Set(confirmedIds).size !== batch.length ||
+        confirmedIds.some(id => !batchIds.has(id))
+      ) {
+        throw new Error(
+          "GASの保存確認結果が一致しません"
+        );
+      }
+
+      // 保存確認できた回答だけ送信済みに変更
+      await markResponsesSynced(confirmedIds);
+
+      successCount += confirmedIds.length;
+
+      await updatePendingStatus();
+
+      syncMessage.textContent =
+        successCount + "件の送信を確認しました。";
+
+    }
+
+    syncMessage.textContent =
+      "送信完了：" + successCount + "件";
+
+  } catch (error) {
+
+    console.error("同期エラー:", error);
+
+    syncMessage.textContent =
+      "送信を完了できませんでした：" +
+      error.message +
+      "。未確認の回答は端末内に残っています。";
+
+  } finally {
+
+    syncing = false;
+    syncButton.disabled = false;
+    syncButton.textContent = "未送信データを送信";
+
+    await updatePendingStatus();
+
+  }
+
+}
+
+// 送信ボタン
+syncButton.addEventListener(
+  "click",
+  syncPendingResponses
+);
 
   // =========================
   // 保存件数を表示
@@ -667,6 +951,8 @@ function generateResponseId() {
 
       // 保存件数を更新
       await updateSaveStatus();
+      // 未送信件数も更新
+      await updatePendingStatus();
 
       alert("回答を端末内に保存しました。");
 
@@ -709,6 +995,7 @@ function generateResponseId() {
       db = await openDatabase();
 
       await updateSaveStatus();
+      await updatePendingStatus();
 
     } catch (error) {
       console.error("DB初期化エラー:", error);
