@@ -656,12 +656,14 @@
 
     } catch (error) {
 
-      console.error("保存エラー:", error);
+  console.error("保存エラー:", error);
 
-      alert(
-        "回答を保存できませんでした。\n" +
-        "入力内容はそのまま残っています。"
-      );
+  alert(
+    "回答を保存できませんでした。\n\n" +
+    "エラー内容：" +
+    (error?.message || String(error)) +
+    "\n\n入力内容はそのまま残っています。"
+  );
 
     } finally {
 
